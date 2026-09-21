@@ -1,0 +1,346 @@
+<title>Warwalker Wiring</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#eef1f4; --panel:#ffffff; --panel-2:#f6f8fa;
+    --ink:#1a2230; --ink-soft:#54606f; --line:#cdd6df;
+    --accent:#c47f16;
+    --board:#e4e9ef; --board-edge:#c0cad4; --hole:#aeb9c4; --trench:#d5dce3;
+    --w-pwr:#e0524d; --w-gnd:#5f7180; --w-i2c:#1f96a8;
+    --w-uart:#3a9a54; --w-spi:#7d74cf; --w-buz:#d98a1f; --w-btn:#cf5a7c;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#0e141b; --panel:#151d26; --panel-2:#111922;
+      --ink:#dbe5f0; --ink-soft:#8698a8; --line:#28353f;
+      --accent:#f0a935;
+      --board:#20303c; --board-edge:#33454f; --hole:#0c1319; --trench:#182530;
+      --w-gnd:#8496a4;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0e141b; --panel:#151d26; --panel-2:#111922;
+    --ink:#dbe5f0; --ink-soft:#8698a8; --line:#28353f;
+    --accent:#f0a935;
+    --board:#20303c; --board-edge:#33454f; --hole:#0c1319; --trench:#182530;
+    --w-gnd:#8496a4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;padding:clamp(16px,4vw,44px)}
+  .wrap{max-width:1040px;margin:0 auto}
+  header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:22px}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 8px;font-weight:600}
+  h1{font-size:clamp(28px,5vw,40px);margin:0;letter-spacing:-.02em;font-weight:680}
+  .sub{color:var(--ink-soft);margin:.5em 0 0;max-width:64ch;font-size:15px}
+  .legend{display:flex;flex-wrap:wrap;gap:12px 20px;margin:0 0 24px;padding:13px 16px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px}
+  .leg{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px}
+  .sw{width:22px;height:4px;border-radius:2px;flex:none}
+  figure{margin:0 0 30px}
+  .fig-head{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
+  .fig-n{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600}
+  .fig-t{font-size:19px;font-weight:640;letter-spacing:-.01em}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(8px,2vw,18px);overflow-x:auto}
+  svg{display:block;width:100%;height:auto;color:var(--ink)}
+  figcaption{color:var(--ink-soft);font-size:13.5px;margin-top:12px;max-width:74ch}
+  .wire{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .pwr{stroke:var(--w-pwr)} .gnd{stroke:var(--w-gnd)} .i2c{stroke:var(--w-i2c)}
+  .uart{stroke:var(--w-uart)} .spi{stroke:var(--w-spi)} .buz{stroke:var(--w-buz)} .btn{stroke:var(--w-btn)}
+  .f-pwr{fill:var(--w-pwr)} .f-gnd{fill:var(--w-gnd)} .f-i2c{fill:var(--w-i2c)}
+  .f-uart{fill:var(--w-uart)} .f-spi{fill:var(--w-spi)} .f-buz{fill:var(--w-buz)} .f-btn{fill:var(--w-btn)}
+  .mod{fill:var(--panel-2);stroke:var(--board-edge);stroke-width:1.5}
+  .lbl{font-family:var(--mono);fill:var(--ink);font-size:12px}
+  .lbl-s{font-family:var(--mono);fill:var(--ink-soft);font-size:10.5px}
+  .lbl-t{font-family:var(--sans);fill:var(--ink);font-size:13px;font-weight:640}
+  table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px}
+  .card-t{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+  th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);font-family:var(--sans)}
+  tr:last-child td{border-bottom:0}
+  td .to{color:var(--accent)} .mdc{color:var(--ink-soft)}
+  footer{margin-top:26px;color:var(--ink-soft);font-size:12.5px;font-family:var(--mono)}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Field Wiring Reference</p>
+    <h1>Warwalker Wiring</h1>
+    <p class="sub">XIAO ESP32-C5 WiFi/BLE + GPS survey logger. All logic is 3V3;
+    power is distributed on the breadboard rails, signals go pin-to-pin.</p>
+  </header>
+
+  <div class="legend" aria-label="Wire color legend">
+    <span class="leg"><span class="sw" style="background:var(--w-pwr)"></span>3V3 power</span>
+    <span class="leg"><span class="sw" style="background:var(--w-gnd)"></span>GND</span>
+    <span class="leg"><span class="sw" style="background:var(--w-i2c)"></span>I²C · OLED</span>
+    <span class="leg"><span class="sw" style="background:var(--w-uart)"></span>UART · GPS</span>
+    <span class="leg"><span class="sw" style="background:var(--w-spi)"></span>SPI · microSD</span>
+    <span class="leg"><span class="sw" style="background:var(--w-buz)"></span>buzzer</span>
+    <span class="leg"><span class="sw" style="background:var(--w-btn)"></span>button</span>
+  </div>
+
+  <!-- ============================ BREADBOARD ============================ -->
+  <figure>
+    <div class="fig-head"><span class="fig-n">FIG 1</span><span class="fig-t">Breadboard — as built</span></div>
+    <div class="card">
+      <svg viewBox="0 0 980 600" role="img" aria-label="Breadboard layout: the XIAO ESP32-C5 straddles the center trench on the left; power rails run along the board; modules are stacked on the right in pin order (buzzer, button, microSD, OLED, GPS) with color-coded jumper wires to the correct columns and rails.">
+        <defs>
+          <pattern id="holes" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="10" cy="10" r="1.8" fill="var(--hole)"/>
+          </pattern>
+        </defs>
+
+        <!-- ---- breadboard substrate (left) ---- -->
+        <rect x="24" y="40" width="452" height="520" rx="10" fill="var(--board)" stroke="var(--board-edge)"/>
+        <!-- top rails -->
+        <line class="wire pwr" x1="52" y1="72" x2="448" y2="72"/>
+        <text class="lbl-s f-pwr" x="40" y="76">+</text>
+        <rect x="52" y="80" width="396" height="20" fill="url(#holes)"/>
+        <rect x="52" y="104" width="396" height="20" fill="url(#holes)"/>
+        <line class="wire gnd" x1="52" y1="132" x2="448" y2="132"/>
+        <text class="lbl-s f-gnd" x="40" y="120">–</text>
+        <!-- top block (rows a-e) -->
+        <rect x="52" y="168" width="396" height="80" fill="url(#holes)"/>
+        <!-- trench -->
+        <rect x="52" y="250" width="396" height="24" fill="var(--trench)"/>
+        <!-- bottom block (rows f-j) -->
+        <rect x="52" y="276" width="396" height="80" fill="url(#holes)"/>
+        <!-- bottom rails -->
+        <line class="wire gnd" x1="52" y1="392" x2="448" y2="392"/>
+        <text class="lbl-s f-gnd" x="40" y="396">–</text>
+        <rect x="52" y="400" width="396" height="20" fill="url(#holes)"/>
+        <rect x="52" y="424" width="396" height="20" fill="url(#holes)"/>
+        <line class="wire pwr" x1="52" y1="452" x2="448" y2="452"/>
+        <text class="lbl-s f-pwr" x="40" y="456">+</text>
+
+        <!-- faint column guides for the XIAO's 7 columns (same column = connected) -->
+        <g stroke="var(--board-edge)" stroke-dasharray="2 4" opacity="0.7">
+          <line x1="110" y1="168" x2="110" y2="356"/>
+          <line x1="150" y1="168" x2="150" y2="356"/>
+          <line x1="170" y1="168" x2="170" y2="356"/>
+          <line x1="190" y1="168" x2="190" y2="356"/>
+          <line x1="210" y1="168" x2="210" y2="356"/>
+          <line x1="230" y1="168" x2="230" y2="356"/>
+        </g>
+
+        <!-- ---- XIAO straddling the trench ---- -->
+        <rect x="92" y="222" width="176" height="80" rx="6" fill="var(--board)" stroke="var(--accent)" stroke-width="1.8"/>
+        <rect x="72" y="250" width="22" height="24" rx="3" fill="var(--panel-2)" stroke="var(--board-edge)"/>
+        <text class="lbl-s" x="83" y="266" text-anchor="middle">USB</text>
+        <text class="lbl-t" x="180" y="266" text-anchor="middle">XIAO ESP32-C5</text>
+        <!-- top-row pins D0..D6 at y=238 -->
+        <g text-anchor="middle">
+          <circle class="f-buz" cx="110" cy="238" r="3.4"/><text class="lbl-s" x="110" y="216">D0</text>
+          <circle cx="130" cy="238" r="3.2" fill="var(--hole)"/><text class="lbl-s" x="130" y="216">D1</text>
+          <circle class="f-btn" cx="150" cy="238" r="3.4"/><text class="lbl-s" x="150" y="216">D2</text>
+          <circle class="f-spi" cx="170" cy="238" r="3.4"/><text class="lbl-s" x="170" y="216">D3</text>
+          <circle class="f-i2c" cx="190" cy="238" r="3.4"/><text class="lbl-s" x="190" y="216">D4</text>
+          <circle class="f-i2c" cx="210" cy="238" r="3.4"/><text class="lbl-s" x="210" y="216">D5</text>
+          <circle class="f-uart" cx="230" cy="238" r="3.4"/><text class="lbl-s" x="230" y="216">D6</text>
+        </g>
+        <!-- bottom-row pins VBUS,GND,3V3,D10,D9,D8,D7 at y=286 -->
+        <g text-anchor="middle">
+          <circle cx="110" cy="286" r="3.2" fill="var(--hole)"/><text class="lbl-s" x="110" y="320">VB</text>
+          <circle class="f-gnd" cx="130" cy="286" r="3.4"/><text class="lbl-s" x="130" y="320">GND</text>
+          <circle class="f-pwr" cx="150" cy="286" r="3.4"/><text class="lbl-s" x="150" y="320">3V3</text>
+          <circle class="f-spi" cx="170" cy="286" r="3.4"/><text class="lbl-s" x="170" y="320">D10</text>
+          <circle class="f-spi" cx="190" cy="286" r="3.4"/><text class="lbl-s" x="190" y="320">D9</text>
+          <circle class="f-spi" cx="210" cy="286" r="3.4"/><text class="lbl-s" x="210" y="320">D8</text>
+          <circle class="f-uart" cx="230" cy="286" r="3.4"/><text class="lbl-s" x="230" y="320">D7</text>
+        </g>
+
+        <!-- XIAO power to rails -->
+        <path class="wire pwr" d="M150,286 C 150,360 340,360 340,428"/>   <!-- 3V3 -> bottom + rail -->
+        <path class="wire gnd" d="M130,286 C 120,360 300,392 300,392"/>   <!-- GND -> bottom - rail -->
+        <circle class="f-pwr" cx="340" cy="432" r="3.2"/>
+        <circle class="f-gnd" cx="300" cy="392" r="3.2"/>
+
+        <!-- ================= modules, stacked in pin order ================= -->
+        <!-- BUZZER (D0) -->
+        <rect class="mod" x="600" y="60" width="150" height="50" rx="6"/>
+        <text class="lbl-t" x="612" y="82">buzzer</text>
+        <text class="lbl-s" x="612" y="99">passive · tone()</text>
+        <circle class="f-buz" cx="600" cy="78" r="3.4"/><text class="lbl" x="758" y="82">+ → D0</text>
+        <circle class="f-gnd" cx="600" cy="98" r="3.4"/><text class="lbl-s" x="758" y="100">– → GND</text>
+        <path class="wire buz" d="M600,78 C 420,78 300,168 110,182"/>
+        <circle class="f-buz" cx="110" cy="182" r="3.2"/>
+        <path class="wire gnd" d="M600,98 C 470,98 470,90 448,90"/>
+
+        <!-- BUTTON (D2) -->
+        <rect class="mod" x="600" y="128" width="150" height="50" rx="6"/>
+        <text class="lbl-t" x="612" y="150">button</text>
+        <text class="lbl-s" x="612" y="167">active-low</text>
+        <circle class="f-btn" cx="600" cy="146" r="3.4"/><text class="lbl" x="758" y="150">→ D2</text>
+        <circle class="f-gnd" cx="600" cy="166" r="3.4"/><text class="lbl-s" x="758" y="168">→ GND</text>
+        <path class="wire btn" d="M600,146 C 400,146 320,182 150,182"/>
+        <circle class="f-btn" cx="150" cy="182" r="3.2"/>
+        <path class="wire gnd" d="M600,166 C 500,166 500,114 448,114"/>
+
+        <!-- microSD (D3 CS, D10 MOSI, D8 CLK, D9 MISO) -->
+        <rect class="mod" x="600" y="196" width="176" height="150" rx="6"/>
+        <text class="lbl-t" x="612" y="218">microSD</text>
+        <circle class="f-pwr" cx="600" cy="236" r="3.4"/><text class="lbl-s" x="784" y="239">3V3 → + rail</text>
+        <circle class="f-gnd" cx="600" cy="258" r="3.4"/><text class="lbl-s" x="784" y="261">GND → – rail</text>
+        <circle class="f-spi" cx="600" cy="280" r="3.4"/><text class="lbl" x="784" y="283">MISO → D9</text>
+        <circle class="f-spi" cx="600" cy="302" r="3.4"/><text class="lbl" x="784" y="305">CLK → D8</text>
+        <circle class="f-spi" cx="600" cy="324" r="3.4"/><text class="lbl" x="784" y="327">MOSI → D10</text>
+        <circle class="f-spi" cx="600" cy="196" r="0"/>
+        <text class="lbl" x="612" y="200"> </text>
+        <circle class="f-spi" cx="662" cy="196" r="0"/>
+        <!-- CS pin drawn on top edge to keep the fan-out clean -->
+        <circle class="f-spi" cx="600" cy="346" r="3.4"/><text class="lbl" x="784" y="349">CS → D3</text>
+        <path class="wire pwr" d="M600,236 C 500,236 500,432 344,432"/>
+        <path class="wire gnd" d="M600,258 C 520,258 520,392 304,392"/>
+        <path class="wire spi" d="M600,280 C 420,280 380,286 190,286"/>
+        <circle class="f-spi" cx="190" cy="286" r="3.2"/>
+        <path class="wire spi" d="M600,302 C 430,302 400,286 210,286"/>
+        <circle class="f-spi" cx="210" cy="286" r="3.2"/>
+        <path class="wire spi" d="M600,324 C 420,324 360,286 170,286"/>
+        <circle class="f-spi" cx="170" cy="326" r="3.2"/>
+        <path class="wire spi" d="M600,346 C 380,346 340,326 170,326"/>
+        <circle class="f-spi" cx="170" cy="286" r="3.2"/>
+
+        <!-- OLED (D4 SDA, D5 SCL) -->
+        <rect class="mod" x="600" y="364" width="176" height="86" rx="6"/>
+        <text class="lbl-t" x="612" y="386">OLED SSD1306</text>
+        <circle class="f-gnd" cx="600" cy="404" r="3.4"/><text class="lbl-s" x="784" y="407">GND → – rail</text>
+        <circle class="f-pwr" cx="600" cy="422" r="3.4"/><text class="lbl-s" x="784" y="425">VCC → + rail</text>
+        <circle class="f-i2c" cx="600" cy="440" r="3.4"/><text class="lbl" x="612" y="444">SCL → D5   SDA → D4</text>
+        <path class="wire gnd" d="M600,404 C 520,404 520,392 448,392"/>
+        <path class="wire pwr" d="M600,422 C 540,422 540,452 448,452"/>
+        <path class="wire i2c" d="M600,440 C 360,470 300,196 190,182"/>
+        <circle class="f-i2c" cx="190" cy="182" r="3.2"/>
+        <path class="wire i2c" d="M624,448 C 380,500 320,196 210,182"/>
+        <circle class="f-i2c" cx="210" cy="182" r="3.2"/>
+
+        <!-- GPS (D6 RX, D7 TX) -->
+        <rect class="mod" x="600" y="468" width="180" height="96" rx="6"/>
+        <text class="lbl-t" x="612" y="490">GPS ATGM336H</text>
+        <circle class="f-pwr" cx="600" cy="508" r="3.4"/><text class="lbl-s" x="788" y="511">VCC → + rail</text>
+        <circle class="f-gnd" cx="600" cy="528" r="3.4"/><text class="lbl-s" x="788" y="531">GND → – rail</text>
+        <circle class="f-uart" cx="600" cy="548" r="3.4"/><text class="lbl" x="612" y="552">TX → D7 (crossed)  ·  RX → D6</text>
+        <path class="wire pwr" d="M600,508 C 540,508 540,452 448,452"/>
+        <path class="wire gnd" d="M600,528 C 520,528 520,392 448,392"/>
+        <path class="wire uart" d="M600,548 C 360,548 300,286 230,286"/>
+        <circle class="f-uart" cx="230" cy="286" r="3.2"/>
+        <path class="wire uart" d="M636,556 C 360,580 300,238 230,238"/>
+        <circle class="f-uart" cx="230" cy="238" r="3.2"/>
+      </svg>
+      <figcaption><strong>How to read it.</strong> The XIAO sits across the center trench; its
+      7 columns are the dashed guides. A jumper landing anywhere in a column ties to that pin
+      (that's how the breadboard "extends" a pin). Power: XIAO <span style="color:var(--w-pwr)">3V3→+ rail</span>
+      and <span style="color:var(--w-gnd)">GND→– rail</span>, then every module's VCC/GND taps the rails.
+      Signals run straight to the labeled pin. Modules are stacked in pin order so nothing crosses.</figcaption>
+    </div>
+  </figure>
+
+  <!-- ============================ SCHEMATIC ============================ -->
+  <figure>
+    <div class="fig-head"><span class="fig-n">FIG 2</span><span class="fig-t">Schematic — pin by pin</span></div>
+    <div class="card">
+      <svg viewBox="0 0 900 560" role="img" aria-label="Schematic: XIAO ESP32-C5 with its pin columns, modules ordered by pin, each labeled with its exact mapping, wires colored by net, 3V3 and GND buses top and bottom.">
+        <line class="wire pwr" x1="40" y1="34" x2="860" y2="34"/><text class="lbl-s f-pwr" x="44" y="28">+3V3 BUS</text>
+        <line class="wire gnd" x1="40" y1="526" x2="860" y2="526"/><text class="lbl-s f-gnd" x="792" y="520">GND BUS</text>
+
+        <!-- XIAO -->
+        <rect x="376" y="120" width="148" height="320" rx="8" fill="var(--panel-2)" stroke="var(--accent)" stroke-width="1.7"/>
+        <rect x="435" y="106" width="30" height="16" rx="2" fill="var(--panel-2)" stroke="var(--board-edge)"/>
+        <text class="lbl-s" x="450" y="117" text-anchor="middle">USB-C</text>
+        <text class="lbl-t" x="450" y="285" text-anchor="middle">XIAO</text><text class="lbl-s" x="450" y="301" text-anchor="middle">ESP32-C5</text>
+        <!-- left pins D0..D6 -->
+        <g>
+          <circle class="f-buz" cx="376" cy="158" r="3.3"/><text class="lbl" x="386" y="162">D0</text>
+          <circle cx="376" cy="196" r="3" fill="var(--hole)"/><text class="lbl-s" x="386" y="200">D1</text>
+          <circle class="f-btn" cx="376" cy="234" r="3.3"/><text class="lbl" x="386" y="238">D2</text>
+          <circle class="f-spi" cx="376" cy="272" r="3.3"/><text class="lbl" x="386" y="276">D3</text>
+          <circle class="f-i2c" cx="376" cy="310" r="3.3"/><text class="lbl" x="386" y="314">D4</text>
+          <circle class="f-i2c" cx="376" cy="348" r="3.3"/><text class="lbl" x="386" y="352">D5</text>
+          <circle class="f-uart" cx="376" cy="386" r="3.3"/><text class="lbl" x="386" y="390">D6</text>
+        </g>
+        <!-- right pins VBUS,GND,3V3,D10,D9,D8,D7 -->
+        <g text-anchor="end">
+          <circle cx="524" cy="158" r="3" fill="var(--hole)"/><text class="lbl-s" x="514" y="162">VBUS</text>
+          <circle class="f-gnd" cx="524" cy="196" r="3.3"/><text class="lbl" x="514" y="200">GND</text>
+          <circle class="f-pwr" cx="524" cy="234" r="3.3"/><text class="lbl" x="514" y="238">3V3</text>
+          <circle class="f-spi" cx="524" cy="272" r="3.3"/><text class="lbl" x="514" y="276">D10</text>
+          <circle class="f-spi" cx="524" cy="310" r="3.3"/><text class="lbl" x="514" y="314">D9</text>
+          <circle class="f-spi" cx="524" cy="348" r="3.3"/><text class="lbl" x="514" y="352">D8</text>
+          <circle class="f-uart" cx="524" cy="386" r="3.3"/><text class="lbl" x="514" y="390">D7</text>
+        </g>
+        <path class="wire pwr" d="M524,234 L 556,234 L 556,34"/>
+        <path class="wire gnd" d="M524,196 L 572,196 L 572,526"/>
+
+        <!-- LEFT: buzzer (D0), button (D2), OLED (D4/D5) top-to-bottom -->
+        <rect class="mod" x="40" y="138" width="150" height="46" rx="6"/>
+        <text class="lbl-t" x="52" y="158">buzzer</text><text class="lbl" x="52" y="176">+ <tspan fill="var(--accent)">→ D0</tspan> · –→GND</text>
+        <path class="wire buz" d="M190,158 L 376,158"/>
+        <path class="wire gnd" d="M70,184 L 70,526"/>
+
+        <rect class="mod" x="40" y="212" width="150" height="46" rx="6"/>
+        <text class="lbl-t" x="52" y="232">button</text><text class="lbl" x="52" y="250">pin <tspan fill="var(--accent)">→ D2</tspan> · GND</text>
+        <path class="wire btn" d="M190,232 L 376,234"/>
+        <path class="wire gnd" d="M95,258 L 95,526"/>
+
+        <rect class="mod" x="40" y="290" width="150" height="64" rx="6"/>
+        <text class="lbl-t" x="52" y="310">OLED</text>
+        <text class="lbl" x="52" y="328">SDA <tspan fill="var(--accent)">→ D4</tspan></text>
+        <text class="lbl" x="52" y="345">SCL <tspan fill="var(--accent)">→ D5</tspan></text>
+        <path class="wire i2c" d="M190,322 L 376,310"/>
+        <path class="wire i2c" d="M190,340 L 376,348"/>
+        <path class="wire pwr" d="M120,290 L 120,34"/>
+        <path class="wire gnd" d="M150,354 L 150,526"/>
+
+        <!-- RIGHT: SD (D3/D8/D9/D10) -->
+        <rect class="mod" x="700" y="238" width="160" height="128" rx="6"/>
+        <text class="lbl-t" x="712" y="258">microSD</text>
+        <text class="lbl" x="712" y="278"><tspan fill="var(--accent)">D3</tspan> ← CS</text>
+        <text class="lbl" x="712" y="296"><tspan fill="var(--accent)">D10</tspan> ← MOSI</text>
+        <text class="lbl" x="712" y="314"><tspan fill="var(--accent)">D8</tspan> ← CLK</text>
+        <text class="lbl" x="712" y="332"><tspan fill="var(--accent)">D9</tspan> ← MISO</text>
+        <text class="lbl-s" x="712" y="352">3V3→+  GND→–</text>
+        <path class="wire spi" d="M700,290 L 524,272"/>
+        <path class="wire spi" d="M700,308 L 524,348"/>
+        <path class="wire spi" d="M700,326 L 524,310"/>
+        <path class="wire spi" d="M700,272 C 660,272 660,440 350,440 L 350,272 L 376,272"/>
+        <path class="wire pwr" d="M820,238 L 820,34"/>
+        <path class="wire gnd" d="M790,366 L 790,526"/>
+
+        <!-- BOTTOM: GPS (D6/D7) -->
+        <rect class="mod" x="360" y="466" width="180" height="52" rx="6"/>
+        <text class="lbl-t" x="372" y="486">GPS</text>
+        <text class="lbl" x="372" y="506">TX <tspan fill="var(--accent)">→ D7</tspan> · RX <tspan fill="var(--accent)">→ D6</tspan></text>
+        <path class="wire uart" d="M540,492 C 600,492 600,386 524,386"/>
+        <path class="wire uart" d="M360,492 C 300,492 300,386 376,386"/>
+        <path class="wire pwr" d="M400,466 C 400,420 250,260 250,34"/>
+        <path class="wire gnd" d="M500,518 L 500,526"/>
+      </svg>
+      <figcaption><strong>Electrical view.</strong> Same nets, drawn as a schematic. The two that
+      bite: <span style="color:var(--w-uart)">GPS TX/RX are crossed</span> (TX→D7, RX→D6), and the
+      <span style="color:var(--w-buz)">buzzer is passive</span> — driven by <code>tone()</code>, not steady voltage.</figcaption>
+    </div>
+  </figure>
+
+  <div class="fig-head"><span class="fig-n">REF</span><span class="fig-t">Exact pin map</span></div>
+  <div class="card-t">
+    <table>
+      <thead><tr><th>Module</th><th>Pin</th><th>XIAO</th><th>GPIO</th><th>Net</th></tr></thead>
+      <tbody>
+        <tr><td class="mdc">buzzer</td><td>+</td><td class="to">D0</td><td>1</td><td>passive · tone()</td></tr>
+        <tr><td class="mdc">button</td><td>pin</td><td class="to">D2</td><td>25</td><td>active-low, pull-up</td></tr>
+        <tr><td class="mdc">microSD</td><td>CS</td><td class="to">D3</td><td>7</td><td>SPI</td></tr>
+        <tr><td class="mdc">OLED</td><td>SDA</td><td class="to">D4</td><td>23</td><td>I²C</td></tr>
+        <tr><td class="mdc">OLED</td><td>SCL</td><td class="to">D5</td><td>24</td><td>I²C</td></tr>
+        <tr><td class="mdc">GPS</td><td>RX</td><td class="to">D6</td><td>11</td><td>UART (crossed)</td></tr>
+        <tr><td class="mdc">GPS</td><td>TX</td><td class="to">D7</td><td>12</td><td>UART (crossed)</td></tr>
+        <tr><td class="mdc">microSD</td><td>CLK</td><td class="to">D8</td><td>8</td><td>SPI</td></tr>
+        <tr><td class="mdc">microSD</td><td>MISO</td><td class="to">D9</td><td>9</td><td>SPI</td></tr>
+        <tr><td class="mdc">microSD</td><td>MOSI</td><td class="to">D10</td><td>10</td><td>SPI</td></tr>
+        <tr><td class="mdc">all VCC/3V3</td><td>+</td><td class="to">+ rail ← 3V3</td><td>—</td><td>power</td></tr>
+        <tr><td class="mdc">all GND</td><td>–</td><td class="to">– rail ← GND</td><td>—</td><td>ground</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>warwalker · XIAO ESP32-C5 · all logic 3V3, no VBUS/5V</footer>
+</div>

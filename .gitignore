@@ -1,0 +1,20 @@
+# arduino-cli build output
+build/
+*.bin
+*.elf
+*.map
+*.hex
+*.uf2
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# offline analysis output
+estimates.csv
+
+# OS cruft
+.DS_Store
+Thumbs.db

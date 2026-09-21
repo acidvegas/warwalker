@@ -1,0 +1,85 @@
+<!-- templates - Developed by acidvegas in HTML (https://github.com/acidvegas) -->
+<!-- index.html -->
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>warwalker map</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div id="map"></div>
+
+<aside id="panel">
+	<header>
+		<h1>warwalker</h1>
+		<button id="collapse" title="hide panel">&times;</button>
+	</header>
+
+	<section>
+		<h2>load</h2>
+		<div class="tabs">
+			<button class="tab active" data-src="path">path</button>
+			<button class="tab" data-src="upload">upload</button>
+			<button class="tab" data-src="serial">serial</button>
+		</div>
+
+		<div class="pane active" data-pane="path">
+			<input type="text" id="path" value="{{ log_root }}" placeholder="/path/to/logs or a single .csv">
+			<p class="hint">A directory is searched recursively for <code>*.csv</code>.</p>
+		</div>
+
+		<div class="pane" data-pane="upload">
+			<input type="file" id="files" multiple accept=".csv">
+			<p class="hint">Drop in <code>wifi_*.csv</code> / <code>ble_*.csv</code> straight off the card.</p>
+		</div>
+
+		<div class="pane" data-pane="serial">
+			<select id="port"></select>
+			<button id="refresh-ports" class="small">rescan</button>
+			<p class="hint" id="serial-hint">Pulls every CSV off the board without ejecting the card.</p>
+			<div id="devstatus"></div>
+		</div>
+
+		<button id="load">load logs</button>
+		<div id="status"></div>
+	</section>
+
+	<section id="layers-box" hidden>
+		<h2>render</h2>
+		<div class="modes">
+			<label><input type="radio" name="mode" value="cluster" checked> cluster</label>
+			<label><input type="radio" name="mode" value="markers"> markers</label>
+			<label><input type="radio" name="mode" value="heat"> heatmap</label>
+		</div>
+
+		<h2>band</h2>
+		<div id="band-layers" class="toggles"></div>
+
+		<h2>encryption</h2>
+		<div id="auth-layers" class="toggles"></div>
+
+		<h2>open networks</h2>
+		<div id="open-layers" class="toggles"></div>
+
+		<h2>solved positions</h2>
+		<div id="solved-layers" class="toggles"></div>
+
+		<div id="counts"></div>
+	</section>
+</aside>
+
+<button id="reopen" hidden title="show panel">&#9776;</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+<script src="{{ url_for('static', filename='utils.js') }}"></script>
+</body>
+</html>
